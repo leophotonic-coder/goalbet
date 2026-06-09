@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoalBet ⚽ 世足預測 | 你的直覺，就是你的武器</title>
+    <link rel="stylesheet" href="styles.css?v=13">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon">⚽</span>
+                    <span class="logo-text">GoalBet</span>
+                </div>
+            </div>
+            <nav class="header-nav">
+                <a href="#" class="nav-link active" data-tab="matches" data-i18n="nav.matches">賽程</a>
+                <a href="#" class="nav-link" data-tab="results" data-i18n="nav.results">📊 戰績</a>
+                <a href="#" class="nav-link" data-tab="mybets" data-i18n="nav.mybets">我的預測</a>
+                <a href="#" class="nav-link" data-tab="game" data-i18n="nav.game">⚽ 射門遊戲</a>
+                <a href="#" class="nav-link" data-tab="rewards" data-i18n="nav.rewards">🎁 兌換獎品</a>
+                <a href="#" class="nav-link" data-tab="leaderboard" data-i18n="nav.leaderboard">排行榜</a>
+                <a href="#" class="nav-link" data-tab="about" data-i18n="nav.about">📖 活動說明</a>
+            </nav>
+            <div class="header-right">
+                <!-- Not logged in: show login button -->
+                <button class="btn-login-header" id="loginBtn" data-i18n="btn.login">
+                    <i class="fas fa-user"></i> 登入
+                </button>
+                <!-- Logged in: show avatar + coins + logout (hidden by default) -->
+                <div class="user-info hidden" id="userInfo">
+                    <div class="header-coins" id="headerCoins">
+                        <i class="fas fa-coins"></i>
+                        <span id="headerCoinsValue">0</span> ⚽
+                    </div>
+                    <span class="user-name" id="userName"></span>
+                    <div class="user-avatar" id="userAvatar">P</div>
+                    <button class="btn-logout" id="logoutBtn" title="登出">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+                <!-- Language Selector (Dropdown) -->
+                <select class="lang-selector" id="langSelector">
+                    <option value="zh-TW">🇹🇼 中文</option>
+                    <option value="en">🇺🇸 English</option>
+                    <option value="ja">🇯🇵 日本語</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <div class="modal-logo">
+                <span class="logo-icon">⚽</span>
+                <h2 data-i18n="login.title">登入 GoalBet</h2>
+                <p class="tagline" id="loginTagline" data-i18n="login.subtitle">輸入你的玩家 ID</p>
+            </div>
+            <form id="loginForm">
+                <!-- Step 1: Player ID -->
+                <div id="loginStep1">
+                    <div class="input-group">
+                        <label for="playerId" data-i18n="login.playerId">玩家 ID（8~9 碼純數字）</label>
+                        <input type="text" id="playerId" data-i18n="login.playerIdPlaceholder" placeholder="請輸入 8~9 碼數字 ID" required maxlength="9" inputmode="numeric">
+                        <div class="input-hint" id="playerIdHint"></div>
+                    </div>
+                    <div class="login-notice">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span data-i18n="login.notice">遊戲 ID 一經輸入，如果輸入錯誤，玩家須自行承擔，官方恕不賠償</span>
+                    </div>
+                    <button type="button" class="btn-primary" id="loginNextBtn">
+                        <i class="fas fa-arrow-right"></i> <span data-i18n="login.nextBtn">下一步</span>
+                    </button>
+                </div>
+                <!-- Step 2: Password (login) -->
+                <div id="loginStep2" class="hidden">
+                    <div class="login-player-badge">
+                        <span id="loginPlayerDisplay"></span>
+                        <button type="button" class="btn-change-id" id="loginChangeId" data-i18n="login.changeId">更換</button>
+                    </div>
+                    <div class="input-group">
+                        <label for="playerPassword" data-i18n="login.password">密碼</label>
+                        <input type="password" id="playerPassword" data-i18n="login.passwordPlaceholder" placeholder="輸入密碼">
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-futbol"></i> <span data-i18n="login.enterBtn">進入賽場</span>
+                    </button>
+                </div>
+                <!-- Step 3: Setup password (first time) -->
+                <div id="loginStep3" class="hidden">
+                    <div class="login-player-badge">
+                        <span id="setupPlayerDisplay"></span>
+                        <button type="button" class="btn-change-id" id="setupChangeId" data-i18n="login.changeId">更換</button>
+                    </div>
+                    <div class="setup-notice">
+                        <i class="fas fa-info-circle"></i>
+                        <span data-i18n="login.setupNotice">首次登入，請設定您的密碼以保護帳號安全</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="setupPassword" data-i18n="login.setupPassword">設定密碼</label>
+                        <input type="password" id="setupPassword" data-i18n="login.setupPasswordPlaceholder" placeholder="至少 4 個字元">
+                    </div>
+                    <div class="input-group">
+                        <label for="setupPasswordConfirm" data-i18n="login.confirmPassword">確認密碼</label>
+                        <input type="password" id="setupPasswordConfirm" data-i18n="login.confirmPasswordPlaceholder" placeholder="再次輸入密碼">
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-key"></i> <span data-i18n="login.setupBtn">設定密碼並登入</span>
+                    </button>
+                </div>
+            </form>
+            <div class="login-footer">
+                <p id="loginFooterText" data-i18n="login.forgotPassword">忘記密碼？請聯繫客服</p>
+                <div class="login-store-btns">
+                    <a href="#" class="mini-store-btn">
+                        <i class="fab fa-apple"></i> App Store
+                    </a>
+                    <a href="#" class="mini-store-btn">
+                        <i class="fab fa-google-play"></i> Google Play
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+        <div class="hero-kv">
+            <img src="KV.png" alt="2026 FIFA World Cup" class="hero-kv-img">
+        </div>
+        <div class="hero-content">
+            <h2 data-i18n="hero.title">2026 FIFA 世界盃</h2>
+            <p class="hero-subtitle" data-i18n="hero.subtitle">預測每場勝負，證明你的足球眼光</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">48</span>
+                    <span class="stat-label" data-i18n="hero.teams">參賽隊伍</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">104</span>
+                    <span class="stat-label" data-i18n="hero.matches">總場次</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">3</span>
+                    <span class="stat-label" data-i18n="hero.hosts">主辦國</span>
+                </div>
+                <div class="stat-item daily-login-container">
+                    <button class="btn-hero-daily-login" id="heroDailyLoginBtn">
+                        <span class="daily-icon">🎁</span>
+                        <span class="daily-text">
+                            <span class="daily-title" data-i18n="hero.dailyLogin">每日簽到</span>
+                            <span class="daily-reward" data-i18n="hero.dailyReward">領取金幣</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Matches Tab -->
+        <div id="matchesTab" class="tab-content active">
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <button class="filter-btn active" data-filter="all" data-i18n="filter.all">全部賽程</button>
+                    <button class="filter-btn" data-filter="upcoming" data-i18n="filter.upcoming">未開始</button>
+                    <button class="filter-btn" data-filter="finished" data-i18n="filter.finished">已結束</button>
+                </div>
+                <div class="filter-group">
+                    <select class="filter-select" id="groupFilter">
+                        <option value="all" data-i18n="filter.allGroups">所有小組</option>
+                        <option value="A">A 組</option>
+                        <option value="B">B 組</option>
+                        <option value="C">C 組</option>
+                        <option value="D">D 組</option>
+                        <option value="E">E 組</option>
+                        <option value="F">F 組</option>
+                        <option value="G">G 組</option>
+                        <option value="H">H 組</option>
+                        <option value="I">I 組</option>
+                        <option value="J">J 組</option>
+                        <option value="K">K 組</option>
+                        <option value="L">L 組</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Date Picker Bar -->
+            <div class="date-picker-bar" id="datePickerBar">
+                <button class="date-arrow" id="datePrev"><i class="fas fa-chevron-left"></i></button>
+                <div class="date-tabs" id="dateTabs"></div>
+                <button class="date-arrow" id="dateNext"><i class="fas fa-chevron-right"></i></button>
+            </div>
+
+            <!-- Match Cards (dynamic) -->
+            <div class="matches-grid" id="matchesGrid">
+                <p style="color: #6c757d; text-align: center; padding: 40px;" data-i18n="common.loading">載入中...</p>
+            </div>
+        </div>
+
+        <!-- Results Tab -->
+        <div id="resultsTab" class="tab-content">
+            <div class="results-container">
+                <div class="results-tabs">
+                    <button class="results-tab-btn active" data-rtab="group" data-i18n="results.groupStage">小組賽戰績</button>
+                    <button class="results-tab-btn" data-rtab="knockout" data-i18n="results.knockout">淘汰賽</button>
+                </div>
+                <!-- Group Stage Results -->
+                <div class="results-tab-content active" id="groupResultsTab">
+                    <div id="groupStandings">
+                        <p style="color: #6c757d; text-align: center; padding: 40px;" data-i18n="common.loading">載入中...</p>
+                    </div>
+                </div>
+                <!-- Knockout Stage -->
+                <div class="results-tab-content" id="knockoutResultsTab">
+                    <div class="bracket-container">
+                        <div class="bracket-title" data-i18n="results.bracketTitle">🏆 淘汰賽對陣圖</div>
+                        <p class="bracket-hint" data-i18n="results.bracketHint">← 左右滑動查看完整對陣 →</p>
+                        <div class="bracket-svg-wrapper" id="bracketSvgWrapper">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Bets Tab -->
+        <div id="mybetsTab" class="tab-content">
+            <div class="my-bets-container">
+                <h3 data-i18n="mybets.title">我的預測紀錄</h3>
+                <div id="myBetsList">
+                    <p style="color: #6c757d; text-align: center; padding: 40px;" data-i18n="mybets.loginPrompt">登入後查看你的預測紀錄</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Tab -->
+        <div id="leaderboardTab" class="tab-content">
+            <div class="leaderboard-container">
+                <h3 data-i18n="leaderboard.title">🏆 預測達人排行榜</h3>
+                <div class="leaderboard-list" id="leaderboardList">
+                    <p style="color: #6c757d; text-align: center; padding: 40px;" data-i18n="common.loading">載入中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Tab (活動說明) -->
+        <div id="aboutTab" class="tab-content">
+            <div class="about-container dev-docs">
+                <h2 class="about-title">📖 開發規格文件 / Development Specification</h2>
+                
+                <div class="doc-meta">
+                    <span class="doc-version">版本 Version: 1.0</span>
+                    <span class="doc-date">更新 Updated: 2026-05-13</span>
+                </div>
+
+                <!-- 網站結構樹狀圖 -->
+                <section class="about-section" id="site-structure">
+                    <h3 class="about-section-title">🌳 網站結構樹狀圖 Site Structure</h3>
+                    <div class="about-content">
+                        <div class="site-tree">
+                            <div class="tree-node root">
+                                <div class="node-content">
+                                    <span class="node-icon">🏠</span>
+                                    <span class="node-label">GoalBet 世足預測平台</span>
+                                </div>
+                                <div class="tree-children">
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">🔐</span>
+                                            <span class="node-label">登入系統</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">📝</span>
+                                                <span class="leaf-label">玩家ID驗證 (8-9碼)</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🔑</span>
+                                                <span class="leaf-label">密碼設定/登入</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">📅</span>
+                                            <span class="node-label">賽程頁面</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">📆</span>
+                                                <span class="leaf-label">日期篩選器</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">⚽</span>
+                                                <span class="leaf-label">比賽卡片列表</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">💰</span>
+                                                <span class="leaf-label">預測押注功能</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">📊</span>
+                                            <span class="node-label">戰績頁面</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🏆</span>
+                                                <span class="leaf-label">小組賽積分榜 (8組)</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🎯</span>
+                                                <span class="leaf-label">淘汰賽對陣圖 (32強→決賽)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">📝</span>
+                                            <span class="node-label">我的預測</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">✅</span>
+                                                <span class="leaf-label">預測記錄列表</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">📈</span>
+                                                <span class="leaf-label">勝率統計</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">⚽</span>
+                                            <span class="node-label">射門遊戲</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🥅</span>
+                                                <span class="leaf-label">互動遊戲場景</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🎮</span>
+                                                <span class="leaf-label">方向選擇 (左/中/右)</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">💰</span>
+                                                <span class="leaf-label">每日3次機會</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">🎁</span>
+                                            <span class="node-label">兌換獎品</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🎨</span>
+                                                <span class="leaf-label">獎品卡片展示</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">💎</span>
+                                                <span class="leaf-label">金幣兌換系統</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">📦</span>
+                                                <span class="leaf-label">庫存管理</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">🏆</span>
+                                            <span class="node-label">排行榜</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">👑</span>
+                                                <span class="leaf-label">金幣排行</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🎯</span>
+                                                <span class="leaf-label">勝場排行</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tree-node">
+                                        <div class="node-content">
+                                            <span class="node-icon">🌐</span>
+                                            <span class="node-label">多語言系統</span>
+                                        </div>
+                                        <div class="tree-children">
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🇹🇼</span>
+                                                <span class="leaf-label">繁體中文</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🇺🇸</span>
+                                                <span class="leaf-label">English</span>
+                                            </div>
+                                            <div class="tree-leaf">
+                                                <span class="leaf-icon">🇯🇵</span>
+                                                <span class="leaf-label">日本語</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 活動辦法 (移到最上方) -->
+                <section class="about-section" id="event-rules">
+                    <h3 class="about-section-title" data-i18n="about.rules.title">📋 活動辦法 Event Rules</h3>
+                    <div class="about-content">
+                        <!-- 活動說明 -->
+                        <div class="event-intro">
+                            <div class="intro-box">
+                                <h4 data-i18n="about.intro.title">🎮 活動說明</h4>
+                                <div class="intro-content">
+                                    <p><strong>參與方式：</strong>玩家透過遊戲中的遊戲 ID 登入網站，即可參與預測活動。未擁有遊戲 ID 的玩家，請先下載遊戲取得您的專屬 ID。</p>
+                                    
+                                    <p><strong>足球銀幣：</strong></p>
+                                    <ul>
+                                        <li>首頁點擊「每日簽到」按鈕可獲得 <span class="highlight">1 枚足球銀幣</span></li>
+                                        <li>參與射門遊戲，一日 3 次機會，每次成功可獲得 <span class="highlight">5-20 枚銀幣</span></li>
+                                        <li>銀幣可用於下注預測比賽</li>
+                                        <li><span class="warning">⚠️ 當日未使用的銀幣將會消失</span></li>
+                                    </ul>
+                                    
+                                    <p><strong>足球金幣：</strong></p>
+                                    <ul>
+                                        <li>下注規則：<span class="highlight">1 銀幣贏取 1 金幣</span></li>
+                                        <li>金幣可繼續用於下注（優先使用銀幣，不足時才使用金幣）</li>
+                                        <li>活動結束後，每 1 金幣可兌換 <span class="highlight-gold">100 萬猴爺遊戲幣</span></li>
+                                    </ul>
+                                    
+                                    <p><strong>下注規則：</strong></p>
+                                    <ul>
+                                        <li>下注時優先使用銀幣，銀幣不足時會詢問是否使用金幣</li>
+                                        <li>下注後不可更改決定</li>
+                                    </ul>
+                                    
+                                    <p><strong>派獎方式：</strong>活動結束後，統計資料庫後台各玩家金幣剩餘數量進行結算。</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="rules-list">
+                            <div class="rule-item">
+                                <div class="rule-number">1</div>
+                                <div class="rule-content">
+                                    <h4 data-i18n="about.rules.register.title">註冊登入</h4>
+                                    <p data-i18n="about.rules.register.desc">使用您在遊戲中的遊戲數字 ID（8-9 碼），輸入後需要設定該活動網站的密碼。</p>
+                                </div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-number">2</div>
+                                <div class="rule-content">
+                                    <h4 data-i18n="about.rules.predict.title">預測比賽</h4>
+                                    <p data-i18n="about.rules.predict.desc">在比賽開始前，選擇您認為會獲勝的隊伍，並押注足球金幣（最低 1 枚）。</p>
+                                </div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-number">3</div>
+                                <div class="rule-content">
+                                    <h4 data-i18n="about.rules.odds.title">賠率規則</h4>
+                                    <p data-i18n="about.rules.odds.desc">預測正確：1 賠 1（押 10 贏 10，拿回 20）<br>預測錯誤：扣除押注金幣<br>和局：退還押注金幣</p>
+                                </div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-number">4</div>
+                                <div class="rule-content">
+                                    <h4 data-i18n="about.rules.coins.title">獲得金幣</h4>
+                                    <p data-i18n="about.rules.coins.desc">• 每日登入：領取 1 足球金幣<br>• 射門遊戲：每日 3 次機會，成功得 1 金幣<br>• 預測正確：贏得押注金額的等額獎勵</p>
+                                </div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-number">5</div>
+                                <div class="rule-content">
+                                    <h4 data-i18n="about.rules.exchange.title">兌換獎品</h4>
+                                    <p data-i18n="about.rules.exchange.desc">累積足球金幣後，可至「兌換獎品」頁面選擇喜歡的獎品進行兌換。1 足球金幣 = 遊戲內 100 萬遊戲金幣。</p>
+                                </div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-number">6</div>
+                                <div class="rule-content">
+                                    <h4 data-i18n="about.rules.settlement.title">活動結算</h4>
+                                    <p data-i18n="about.rules.settlement.desc">活動於世界盃決賽結束後統一結算，剩餘金幣將自動轉換為遊戲內貨幣。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 目錄 -->
+                <nav class="doc-toc">
+                    <h3>📋 開發文件目錄 Development Documentation</h3>
+                    <ul>
+                        <li><a href="#site-structure">網站結構樹狀圖 Site Structure</a></li>
+                        <li><a href="#event-rules">活動辦法 Event Rules</a></li>
+                        <li><a href="#dev-overview">開發概覽 Dev Overview</a></li>
+                        <li><a href="#tech-stack">技術棧 Tech Stack</a></li>
+                        <li><a href="#database">資料庫 Database</a></li>
+                        <li><a href="#api-list">API 列表 API List</a></li>
+                        <li><a href="#player-guide">玩家指南 Player Guide</a></li>
+                    </ul>
+                </nav>
+
+                <!-- 開發概覽 -->
+                <section class="about-section" id="dev-overview">
+                    <h3 class="about-section-title">💻 開發概覽 Development Overview</h3>
+                    <div class="about-content">
+                        <div class="dev-info-grid">
+                            <div class="dev-info-card">
+                                <h4>🎯 專案類型</h4>
+                                <p>世界盃預測競猜平台<br>World Cup Prediction Platform</p>
+                            </div>
+                            <div class="dev-info-card">
+                                <h4>👥 目標用戶</h4>
+                                <p>遊戲玩家（8-9碼ID）<br>Game Players</p>
+                            </div>
+                            <div class="dev-info-card">
+                                <h4>⚙️ 核心功能</h4>
+                                <p>預測、遊戲、兌獎<br>Predict, Play, Redeem</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 技術棧 -->
+                <section class="about-section" id="tech-stack">
+                    <h3 class="about-section-title">🔧 技術棧 Technology Stack</h3>
+                    <div class="about-content">
+                        <div class="tech-stack-grid">
+                            <div class="tech-item">
+                                <div class="tech-label">前端 Frontend</div>
+                                <div class="tech-value">HTML5 + CSS3 + Vanilla JS</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-label">後端 Backend</div>
+                                <div class="tech-value">Python 3.x + Flask</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-label">資料庫 Database</div>
+                                <div class="tech-value">SQLite3</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-label">多語言 i18n</div>
+                                <div class="tech-value">中文 / English / 日本語</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 資料庫結構 -->
+                <section class="about-section" id="database">
+                    <h3 class="about-section-title">🗄️ 資料庫結構 Database Structure</h3>
+                    <div class="about-content">
+                        <div class="db-tables">
+                            <div class="db-table-card">
+                                <h4>👤 players</h4>
+                                <p>玩家資料表</p>
+                                <ul class="db-fields">
+                                    <li><code>player_id</code> - 玩家ID (8-9碼)</li>
+                                    <li><code>password</code> - 密碼</li>
+                                    <li><code>coins</code> - 足球金幣</li>
+                                    <li><code>is_active</code> - 帳號狀態</li>
+                                </ul>
+                            </div>
+                            <div class="db-table-card">
+                                <h4>⚽ matches</h4>
+                                <p>比賽資料表</p>
+                                <ul class="db-fields">
+                                    <li><code>team_a, team_b</code> - 隊伍名稱</li>
+                                    <li><code>match_time</code> - 比賽時間</li>
+                                    <li><code>status</code> - upcoming/finished</li>
+                                    <li><code>winner</code> - 獲勝隊伍</li>
+                                </ul>
+                            </div>
+                            <div class="db-table-card">
+                                <h4>🎯 bets</h4>
+                                <p>預測記錄表</p>
+                                <ul class="db-fields">
+                                    <li><code>player_id</code> - 玩家ID</li>
+                                    <li><code>match_id</code> - 比賽ID</li>
+                                    <li><code>pick</code> - 預測隊伍</li>
+                                    <li><code>result</code> - win/lose/draw</li>
+                                </ul>
+                            </div>
+                            <div class="db-table-card">
+                                <h4>💰 coin_logs</h4>
+                                <p>金幣記錄表</p>
+                                <ul class="db-fields">
+                                    <li><code>player_id</code> - 玩家ID</li>
+                                    <li><code>amount</code> - 變動金額</li>
+                                    <li><code>reason</code> - 原因</li>
+                                </ul>
+                            </div>
+                            <div class="db-table-card">
+                                <h4>🎁 rewards</h4>
+                                <p>獎品資料表</p>
+                                <ul class="db-fields">
+                                    <li><code>name</code> - 獎品名稱</li>
+                                    <li><code>cost</code> - 所需金幣</li>
+                                    <li><code>stock</code> - 庫存數量</li>
+                                </ul>
+                            </div>
+                            <div class="db-table-card">
+                                <h4>📝 reward_claims</h4>
+                                <p>兌換記錄表</p>
+                                <ul class="db-fields">
+                                    <li><code>player_id</code> - 玩家ID</li>
+                                    <li><code>reward_id</code> - 獎品ID</li>
+                                    <li><code>created_at</code> - 兌換時間</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- API 列表 -->
+                <section class="about-section" id="api-list">
+                    <h3 class="about-section-title">🔌 API 端點列表 API Endpoints</h3>
+                    <div class="about-content">
+                        <div class="api-category">
+                            <h4>🔐 認證相關 Authentication</h4>
+                            <div class="api-list">
+                                <div class="api-item">
+                                    <span class="api-method post">POST</span>
+                                    <span class="api-path">/api/check-player</span>
+                                    <span class="api-desc">檢查玩家是否存在</span>
+                                </div>
+                                <div class="api-item">
+                                    <span class="api-method post">POST</span>
+                                    <span class="api-path">/api/login</span>
+                                    <span class="api-desc">玩家登入/設定密碼</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="api-category">
+                            <h4>⚽ 比賽相關 Matches</h4>
+                            <div class="api-list">
+                                <div class="api-item">
+                                    <span class="api-method get">GET</span>
+                                    <span class="api-path">/api/matches</span>
+                                    <span class="api-desc">獲取所有比賽</span>
+                                </div>
+                                <div class="api-item">
+                                    <span class="api-method get">GET</span>
+                                    <span class="api-path">/api/matches/{id}/count</span>
+                                    <span class="api-desc">獲取預測人數</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="api-category">
+                            <h4>🎯 預測相關 Bets</h4>
+                            <div class="api-list">
+                                <div class="api-item">
+                                    <span class="api-method post">POST</span>
+                                    <span class="api-path">/api/bets</span>
+                                    <span class="api-desc">創建預測</span>
+                                </div>
+                                <div class="api-item">
+                                    <span class="api-method get">GET</span>
+                                    <span class="api-path">/api/bets/{player_id}</span>
+                                    <span class="api-desc">獲取預測記錄</span>
+                                </div>
+                                <div class="api-item">
+                                    <span class="api-method get">GET</span>
+                                    <span class="api-path">/api/bets/{player_id}/active</span>
+                                    <span class="api-desc">獲取有效預測</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="api-category">
+                            <h4>🎮 遊戲相關 Game</h4>
+                            <div class="api-list">
+                                <div class="api-item">
+                                    <span class="api-method post">POST</span>
+                                    <span class="api-path">/api/game/kick</span>
+                                    <span class="api-desc">射門遊戲</span>
+                                </div>
+                                <div class="api-item">
+                                    <span class="api-method post">POST</span>
+                                    <span class="api-path">/api/game/daily-login</span>
+                                    <span class="api-desc">每日簽到</span>
+                                </div>
+                                <div class="api-item">
+                                    <span class="api-method get">GET</span>
+                                    <span class="api-path">/api/game/daily-login-status/{id}</span>
+                                    <span class="api-desc">檢查簽到狀態</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="api-category">
+                            <h4>🎁 獎品相關 Rewards</h4>
+                            <div class="api-list">
+                                <div class="api-item">
+                                    <span class="api-method get">GET</span>
+                                    <span class="api-path">/api/rewards</span>
+                                    <span class="api-desc">獲取獎品列表</span>
+                                </div>
+                                <div class="api-item">
+                                    <span class="api-method post">POST</span>
+                                    <span class="api-path">/api/rewards/claim</span>
+                                    <span class="api-desc">兌換獎品</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="api-category">
+                            <h4>🏆 排行榜 Leaderboard</h4>
+                            <div class="api-list">
+                                <div class="api-item">
+                                    <span class="api-method get">GET</span>
+                                    <span class="api-path">/api/leaderboard</span>
+                                    <span class="api-desc">獲取排行榜</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 玩家指南分隔線 -->
+                <div class="section-divider">
+                    <h2>📖 玩家使用指南 Player Guide</h2>
+                </div>
+
+                <!-- 功能簡介 -->
+                <section class="about-section" id="player-guide">
+                    <h3 class="about-section-title">🎯 功能簡介 Features Overview</h3>
+                    <div class="about-content">
+                        <div class="feature-grid">
+                            <div class="feature-card">
+                                <div class="feature-icon">📅</div>
+                                <h4 data-i18n="about.structure.matches">賽程</h4>
+                                <p data-i18n="about.structure.matchesDesc">查看所有比賽賽程，選擇您看好的隊伍進行預測押注</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📊</div>
+                                <h4 data-i18n="about.structure.results">戰績</h4>
+                                <p data-i18n="about.structure.resultsDesc">查看小組賽積分榜與淘汰賽對陣圖，掌握賽事進度</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📝</div>
+                                <h4 data-i18n="about.structure.mybets">我的預測</h4>
+                                <p data-i18n="about.structure.mybetsDesc">查看您的預測記錄與結果，追蹤預測準確率</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">⚽</div>
+                                <h4 data-i18n="about.structure.game">射門遊戲</h4>
+                                <p data-i18n="about.structure.gameDesc">每日挑戰財神守門員，射門得分賺取足球金幣</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">🎁</div>
+                                <h4 data-i18n="about.structure.rewards">兌換獎品</h4>
+                                <p data-i18n="about.structure.rewardsDesc">使用累積的足球金幣兌換豐富獎品</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">🏆</div>
+                                <h4 data-i18n="about.structure.leaderboard">排行榜</h4>
+                                <p data-i18n="about.structure.leaderboardDesc">查看預測達人排行，與其他玩家一較高下</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 射門遊戲說明 -->
+                <section class="about-section">
+                    <h3 class="about-section-title" data-i18n="about.gameGuide.title">⚽ 射門遊戲玩法</h3>
+                    <div class="about-content">
+                        <div class="game-guide">
+                            <div class="game-step">
+                                <span class="step-badge" data-i18n="about.gameGuide.step">步驟</span>
+                                <span class="step-number">1</span>
+                                <p data-i18n="about.gameGuide.step1">選擇射門方向（左、中、右）</p>
+                            </div>
+                            <div class="game-step">
+                                <span class="step-badge" data-i18n="about.gameGuide.step">步驟</span>
+                                <span class="step-number">2</span>
+                                <p data-i18n="about.gameGuide.step2">財神守門員會隨機撲向一個方向</p>
+                            </div>
+                            <div class="game-step">
+                                <span class="step-badge" data-i18n="about.gameGuide.step">步驟</span>
+                                <span class="step-number">3</span>
+                                <p data-i18n="about.gameGuide.step3">如果方向不同，射門成功！獲得 1 足球金幣</p>
+                            </div>
+                            <div class="game-note">
+                                <i class="fas fa-info-circle"></i>
+                                <span data-i18n="about.gameGuide.note">每日限玩 3 次，次日 00:00 重置</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 注意事項 -->
+                <section class="about-section">
+                    <h3 class="about-section-title" data-i18n="about.notice.title">⚠️ 注意事項</h3>
+                    <div class="about-content">
+                        <ul class="notice-list">
+                            <li data-i18n="about.notice.item1">玩家 ID 一經輸入無法更改，請務必確認正確</li>
+                            <li data-i18n="about.notice.item2">每場比賽僅能預測一次，送出後無法修改</li>
+                            <li data-i18n="about.notice.item3">比賽開始後將無法進行預測</li>
+                            <li data-i18n="about.notice.item4">足球金幣不可轉讓或交易</li>
+                            <li data-i18n="about.notice.item5">活動最終解釋權歸主辦單位所有</li>
+                            <li data-i18n="about.notice.item6">本活動僅供娛樂用途，請理性參與</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 聯繫客服 -->
+                <section class="about-section">
+                    <h3 class="about-section-title" data-i18n="about.contact.title">💬 需要協助？</h3>
+                    <div class="about-content">
+                        <div class="contact-box">
+                            <p data-i18n="about.contact.desc">如有任何問題或需要協助，請聯繫我們的客服團隊：</p>
+                            <div class="contact-buttons">
+                                <a href="#" class="contact-btn">
+                                    <i class="fab fa-facebook-messenger"></i>
+                                    <span data-i18n="about.contact.messenger">Facebook 客服</span>
+                                </a>
+                                <a href="#" class="contact-btn">
+                                    <i class="fas fa-envelope"></i>
+                                    <span data-i18n="about.contact.email">Email 客服</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Game Tab -->
+        <div id="gameTab" class="tab-content">
+            <div class="game-container">
+                <div class="game-header">
+                    <h3 data-i18n="game.title">⚽ 財神守門挑戰</h3>
+                    <p class="game-desc" data-i18n="game.desc">挑戰財神爺！射門騙過他就能獲得足球金幣！</p>
+                    <div class="game-meta">
+                        <div class="coin-display">
+                            <i class="fas fa-coins"></i>
+                            <span id="gameCoins">0</span> <span data-i18n="game.coins">足球金幣</span>
+                        </div>
+                        <div class="remaining-display">
+                            <i class="fas fa-futbol"></i>
+                            <span data-i18n="game.remaining">今日剩餘</span>：<span id="remainingKicks">...</span> / 3 次
+                        </div>
+                    </div>
+                </div>
+                <div class="game-field">
+                    <!-- Stadium Scene -->
+                    <div class="stadium-scene">
+                        <!-- Sky & Stands -->
+                        <div class="stadium-bg">
+                            <div class="stadium-lights">
+                                <div class="light"></div>
+                                <div class="light"></div>
+                                <div class="light"></div>
+                                <div class="light"></div>
+                            </div>
+                            <div class="crowd"></div>
+                        </div>
+                        <!-- Goal -->
+                        <div class="goal-structure">
+                            <div class="goal-post-left"></div>
+                            <div class="goal-post-right"></div>
+                            <div class="goal-crossbar"></div>
+                            <div class="goal-net-bg"></div>
+                            <!-- Zone indicators -->
+                            <div class="zone-indicator zone-left" data-i18n="game.left">左</div>
+                            <div class="zone-indicator zone-center" data-i18n="game.center">中</div>
+                            <div class="zone-indicator zone-right" data-i18n="game.right">右</div>
+                        </div>
+                        <!-- Keeper (Character Image) -->
+                        <div class="keeper-character" id="goalkeeper">
+                            <img src="Keeper.png" alt="財神守門員" class="keeper-img">
+                            <div class="keeper-gloves">🧤</div>
+                        </div>
+                        <!-- Ball -->
+                        <div class="game-ball" id="gameBall">⚽</div>
+                        <!-- Grass -->
+                        <div class="stadium-grass">
+                            <div class="penalty-spot"></div>
+                            <div class="grass-line"></div>
+                        </div>
+                        <!-- Result Overlay -->
+                        <div class="goal-result-overlay hidden" id="goalOverlay">
+                            <span class="goal-result-text" id="goalOverlayText"></span>
+                        </div>
+                    </div>
+                    <!-- Kick Buttons -->
+                    <div class="kick-buttons">
+                        <button class="kick-btn" data-direction="left" disabled>
+                            <div class="kick-btn-icon">⬅️</div>
+                            <span data-i18n="game.kickLeft">左邊射門</span>
+                        </button>
+                        <button class="kick-btn" data-direction="center" disabled>
+                            <div class="kick-btn-icon">⬆️</div>
+                            <span data-i18n="game.kickCenter">中路射門</span>
+                        </button>
+                        <button class="kick-btn" data-direction="right" disabled>
+                            <div class="kick-btn-icon">➡️</div>
+                            <span data-i18n="game.kickRight">右邊射門</span>
+                        </button>
+                    </div>
+                    <div class="game-result hidden" id="gameResultText"></div>
+                </div>
+                <div class="game-rules">
+                    <h4 data-i18n="game.rulesTitle">🏟️ 遊戲規則</h4>
+                    <ul>
+                        <li data-i18n="game.rule1">選擇射門方向（左、中、右）</li>
+                        <li data-i18n="game.rule2">如果財神爺撲向不同方向，你就得分！</li>
+                        <li data-i18n="game.rule3">得分可獲得 5~20 枚金幣</li>
+                        <li data-i18n="game.rule4">預測比賽正確也能獲得 10 枚金幣</li>
+                        <li data-i18n="game.rule5">每日限玩 3 次，次日刷新</li>
+                        <li data-i18n="game.rule6">蒐集金幣可兌換獎品</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rewards Tab -->
+        <div id="rewardsTab" class="tab-content">
+            <div class="rewards-container">
+                <div class="rewards-header">
+                    <h3 data-i18n="rewards.title">🎁 獎品兌換</h3>
+                    <div class="coin-display">
+                        <i class="fas fa-coins"></i>
+                        <span id="rewardCoins">0</span> <span data-i18n="game.coins">金幣</span>
+                    </div>
+                </div>
+                <div class="rewards-grid" id="rewardsList">
+                    <p style="color: #6c757d; text-align: center; padding: 40px;" data-i18n="common.loading">載入中...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <!-- Download & QR Section -->
+            <div class="footer-section download-section">
+                <h4 data-i18n="footer.download">下載 GoalBet App</h4>
+                <div class="download-buttons">
+                    <a href="#" class="store-btn apple-store">
+                        <i class="fab fa-apple"></i>
+                        <div class="store-text">
+                            <span class="store-small">Download on the</span>
+                            <span class="store-big">App Store</span>
+                        </div>
+                    </a>
+                    <a href="#" class="store-btn google-play">
+                        <i class="fab fa-google-play"></i>
+                        <div class="store-text">
+                            <span class="store-small">GET IT ON</span>
+                            <span class="store-big">Google Play</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="qr-code">
+                    <div class="qr-placeholder">
+                        <i class="fas fa-qrcode"></i>
+                        <span>掃碼下載</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Section -->
+            <div class="footer-section social-section">
+                <h4 data-i18n="footer.follow">關注我們</h4>
+                <div class="social-links">
+                    <a href="#" class="social-link facebook" aria-label="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="social-link instagram" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="social-link twitter" aria-label="X (Twitter)">
+                        <i class="fab fa-x-twitter"></i>
+                    </a>
+                </div>
+                <div class="social-feed">
+                    <div class="feed-item">
+                        <i class="fab fa-x-twitter"></i>
+                        <p>🔥 巴西 vs 塞爾維亞正在進行！你押誰贏？ #GoalBet #WorldCup2026</p>
+                    </div>
+                    <div class="feed-item">
+                        <i class="fab fa-instagram"></i>
+                        <p>📸 梅西賽前熱身照曝光！阿根廷今晚能否延續連勝？</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="footer-section info-section">
+                <h4>GoalBet</h4>
+                <ul class="footer-links">
+                    <li><a href="#" data-i18n="footer.about">關於我們</a></li>
+                    <li><a href="#" data-i18n="footer.terms">使用條款</a></li>
+                    <li><a href="#" data-i18n="footer.privacy">隱私政策</a></li>
+                    <li><a href="#" data-i18n="footer.faq">常見問題</a></li>
+                    <li><a href="#" data-i18n="footer.contact">聯繫客服</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 GoalBet. All rights reserved. | <span data-i18n="footer.copyright">僅供娛樂用途</span></p>
+        </div>
+    </footer>
+
+    <script src="i18n.js?v=15"></script>
+    <script src="app.js?v=15"></script>
+
+    <!-- Floating Right Widget -->
+    <div class="floating-widget">
+        <!-- Speech Bubble -->
+        <div class="widget-bubble" data-i18n="widget.joinFans">加入官方粉絲團</div>
+        <!-- Character (bouncing) -->
+        <div class="widget-character">
+            <img src="Keeper.png" alt="財神爺" class="widget-character-img">
+        </div>
+        <!-- Menu Items -->
+        <div class="widget-menu">
+            <div class="widget-menu-label" data-i18n="widget.download">📲 立即下載</div>
+            <a href="#" class="widget-menu-item widget-store-item">
+                <i class="fab fa-apple"></i> App Store
+            </a>
+            <a href="#" class="widget-menu-item widget-store-item">
+                <i class="fab fa-google-play" style="color:#34a853"></i> Google Play
+            </a>
+            <div class="widget-menu-divider"></div>
+            <div class="widget-menu-label" data-i18n="widget.follow">🌐 關注我們</div>
+            <a href="#" class="widget-menu-item">
+                <i class="fab fa-facebook-f" style="color:#1877f2"></i> Facebook
+            </a>
+            <a href="#" class="widget-menu-item">
+                <i class="fab fa-instagram" style="color:#e4405f"></i> Instagram
+            </a>
+            <a href="#" class="widget-menu-item">
+                <i class="fab fa-x-twitter"></i> X (Twitter)
+            </a>
+            <div class="widget-menu-divider"></div>
+            <a href="#" class="widget-menu-item" id="scrollTopBtn">
+                <i class="fas fa-arrow-up" style="color:#3498db"></i> <span data-i18n="widget.top">TOP</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Floating Bottom Strip -->
+    <div class="floating-bottom-strip">
+        <div class="strip-inner">
+            <span class="strip-text" id="stripText">
+                <i class="fas fa-gift"></i> 
+                <span data-i18n="strip.message">尚未下載？立即下載遊戲獲得</span><strong data-i18n="strip.betCoins">押注金</strong><span data-i18n="strip.winPrizes">，開始預測贏大獎！</span>
+            </span>
+            <div class="strip-btns">
+                <a href="#" class="strip-store-btn">
+                    <i class="fab fa-apple"></i>
+                    <div class="store-btn-text">
+                        <span class="store-btn-small">Download on the</span>
+                        <span class="store-btn-big">App Store</span>
+                    </div>
+                </a>
+                <a href="#" class="strip-store-btn">
+                    <i class="fab fa-google-play"></i>
+                    <div class="store-btn-text">
+                        <span class="store-btn-small">GET IT ON</span>
+                        <span class="store-btn-big">Google Play</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

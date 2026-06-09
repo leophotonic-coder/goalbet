@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i18n 測試</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .test-result { margin: 10px 0; padding: 10px; background: #f5f5f5; }
+        button { margin: 5px; padding: 10px 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>GoalBet i18n 測試頁面</h1>
+    
+    <div class="test-section">
+        <h2>語言切換</h2>
+        <button onclick="testLanguage('zh-TW')">中文</button>
+        <button onclick="testLanguage('en')">English</button>
+        <button onclick="testLanguage('ja')">日本語</button>
+        <p>當前語言: <span id="currentLang"></span></p>
+    </div>
+
+    <div class="test-section">
+        <h2>靜態翻譯測試</h2>
+        <div class="test-result">
+            <p>nav.matches: <span data-i18n="nav.matches">賽程</span></p>
+            <p>hero.title: <span data-i18n="hero.title">2026 FIFA 世界盃</span></p>
+            <p>game.title: <span data-i18n="game.title">⚽ 財神守門挑戰</span></p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>動態翻譯測試 (使用 t() 函數)</h2>
+        <div class="test-result" id="dynamicTest"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>日期選擇器測試</h2>
+        <div class="test-result" id="dateTest"></div>
+        <button onclick="testDatePicker()">測試日期選擇器</button>
+    </div>
+
+    <div class="test-section">
+        <h2>浮動小工具測試</h2>
+        <div class="test-result" id="widgetTest"></div>
+    </div>
+
+    <script src="i18n.js"></script>
+    <script>
+        function updateTests() {
+            document.getElementById('currentLang').textContent = localStorage.getItem('goalbet_lang') || 'zh-TW';
+            
+            // 動態翻譯測試
+            const dynamicTest = document.getElementById('dynamicTest');
+            dynamicTest.innerHTML = `
+                <p>t('match.win'): ${t('match.win')}</p>
+                <p>t('status.upcoming'): ${t('status.upcoming')}</p>
+                <p>t('status.finished'): ${t('status.finished')}</p>
+                <p>t('match.betCount'): ${t('match.betCount')}</p>
+            `;
+            
+            // 日期選擇器測試
+            testDatePicker();
+            
+            // 浮動小工具測試
+            const widgetTest = document.getElementById('widgetTest');
+            widgetTest.innerHTML = `
+                <p>t('widget.joinFans'): ${t('widget.joinFans')}</p>
+                <p>t('widget.download'): ${t('widget.download')}</p>
+                <p>t('widget.follow'): ${t('widget.follow')}</p>
+                <p>t('strip.message'): ${t('strip.message')}</p>
+                <p>t('strip.betCoins'): ${t('strip.betCoins')}</p>
+            `;
+        }
+
+        function testDatePicker() {
+            const dateTest = document.getElementById('dateTest');
+            const weekdays = t('date.weekdays');
+            const weekPrefix = t('date.weekPrefix');
+            
+            console.log('Testing date picker:');
+            console.log('weekdays type:', typeof weekdays);
+            console.log('weekdays value:', weekdays);
+            console.log('weekdays is array:', Array.isArray(weekdays));
+            
+            if (Array.isArray(weekdays)) {
+                dateTest.innerHTML = `
+                    <p>t('date.all'): ${t('date.all')}</p>
+                    <p>t('date.allLabel'): ${t('date.allLabel')}</p>
+                    <p>t('date.weekPrefix'): "${weekPrefix}"</p>
+                    <p>t('date.weekdays'): [${weekdays.join(', ')}]</p>
+                    <p>範例 (週一): ${weekPrefix}${weekdays[1]}</p>
+                    <p>範例 (週六): ${weekPrefix}${weekdays[6]}</p>
+                `;
+            } else {
+                dateTest.innerHTML = `
+                    <p style="color:red;">錯誤：weekdays 不是陣列！</p>
+                    <p>Type: ${typeof weekdays}</p>
+                    <p>Value: ${weekdays}</p>
+                `;
+            }
+        }
+
+        function testLanguage(lang) {
+            console.log('切換語言到:', lang);
+            window.setLanguage(lang);
+            updateTests();
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTests();
+        });
+
+        // 監聽語言變更事件
+        window.addEventListener('languageChanged', () => {
+            console.log('語言已變更');
+            updateTests();
+        });
+    </script>
+</body>
+</html>

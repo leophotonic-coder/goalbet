@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoalBet 後台管理</title>
+    <link rel="stylesheet" href="admin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon">⚽</span>
+                <span class="logo-text">GoalBet</span>
+                <span class="admin-badge">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link active" data-section="dashboard">
+                    <i class="fas fa-chart-line"></i> <span>總覽</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="matches">
+                    <i class="fas fa-futbol"></i> <span>賽程管理</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="players">
+                    <i class="fas fa-users"></i> <span>玩家管理</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="bets">
+                    <i class="fas fa-receipt"></i> <span>預測紀錄</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="coins">
+                    <i class="fas fa-coins"></i> <span>金幣紀錄</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="rewards">
+                    <i class="fas fa-gift"></i> <span>金幣商城</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="leaderboard-rewards">
+                    <i class="fas fa-trophy"></i> <span>排行榜獎勵</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="settings">
+                    <i class="fas fa-cog"></i> <span>系統設定</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="sidebar-link">
+                    <i class="fas fa-external-link-alt"></i> <span>前台預覽</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Top Bar -->
+            <header class="admin-topbar">
+                <h2 id="pageTitle">總覽</h2>
+                <div class="admin-user">
+                    <span>管理員</span>
+                    <div class="admin-avatar">A</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboardSection" class="admin-section active">
+                <!-- Row 1: Core Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statPlayers">--</span>
+                            <span class="stat-label">總玩家數</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fas fa-futbol"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statMatches">--</span>
+                            <span class="stat-label">進行中賽事</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="fas fa-receipt"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statBets">--</span>
+                            <span class="stat-label">總預測數</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="fas fa-trophy"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statWinRate">--</span>
+                            <span class="stat-label">平均勝率</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Financial Stats -->
+                <div class="stats-grid" style="margin-top: 16px;">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#8e44ad"><i class="fas fa-coins"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statTotalPool">--</span>
+                            <span class="stat-label">總押注金額</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#27ae60"><i class="fas fa-hand-holding-usd"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statRevenue">--</span>
+                            <span class="stat-label">官方抽成 (5%)</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#f39c12"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statCoins">--</span>
+                            <span class="stat-label">流通金幣總量</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#e74c3c"><i class="fas fa-fire"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statHotGames">--</span>
+                            <span class="stat-label">Hot Game</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Today Stats -->
+                <div class="dashboard-grid" style="margin-top: 20px;">
+                    <div class="dashboard-card">
+                        <h3>📊 今日數據</h3>
+                        <div class="today-stats">
+                            <div class="today-stat-item">
+                                <span class="today-stat-label">今日新玩家</span>
+                                <span class="today-stat-value" id="statTodayPlayers">--</span>
+                            </div>
+                            <div class="today-stat-item">
+                                <span class="today-stat-label">今日預測數</span>
+                                <span class="today-stat-value" id="statTodayBets">--</span>
+                            </div>
+                            <div class="today-stat-item">
+                                <span class="today-stat-label">今日押注金額</span>
+                                <span class="today-stat-value" id="statTodayPool">--</span>
+                            </div>
+                            <div class="today-stat-item">
+                                <span class="today-stat-label">已結算賽事</span>
+                                <span class="today-stat-value" id="statFinished">--</span>
+                            </div>
+                            <div class="today-stat-item">
+                                <span class="today-stat-label">最熱門賽事</span>
+                                <span class="today-stat-value" id="statTopMatch" style="font-size:13px">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>🕐 最近預測活動</h3>
+                        <div class="activity-list" id="recentActivity">
+                            <p style="color:#999">載入中...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4: Charts -->
+                <div class="dashboard-grid" style="margin-top: 20px;">
+                    <div class="dashboard-card">
+                        <h3>📈 每日押注金額趨勢</h3>
+                        <canvas id="chartDailyPool" height="200"></canvas>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>🥧 各賽事彩池分佈</h3>
+                        <canvas id="chartMatchPool" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="dashboard-grid" style="margin-top: 20px;">
+                    <div class="dashboard-card">
+                        <h3>👥 每日新增玩家</h3>
+                        <canvas id="chartDailyPlayers" height="200"></canvas>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>🎯 預測結果分佈</h3>
+                        <canvas id="chartResults" height="200"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Matches Management Section -->
+            <section id="matchesSection" class="admin-section">
+                <!-- Match List View -->
+                <div id="matchesListView">
+                    <div class="section-header">
+                        <h3>賽程管理</h3>
+                        <button class="btn-admin-primary" id="addMatchBtn">
+                            <i class="fas fa-plus"></i> 新增賽程
+                        </button>
+                    </div>
+
+                    <!-- Add Match Form -->
+                    <div id="addMatchForm" class="admin-form hidden">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>主隊名稱</label>
+                                <input type="text" id="matchTeamA" placeholder="例：巴西">
+                            </div>
+                            <div class="form-group">
+                                <label>主隊代碼</label>
+                                <input type="text" id="matchFlagA" placeholder="例：BR">
+                            </div>
+                            <div class="form-group">
+                                <label>客隊名稱</label>
+                                <input type="text" id="matchTeamB" placeholder="例：塞爾維亞">
+                            </div>
+                            <div class="form-group">
+                                <label>客隊代碼</label>
+                                <input type="text" id="matchFlagB" placeholder="例：RS">
+                            </div>
+                            <div class="form-group">
+                                <label>小組</label>
+                                <select id="matchGroup">
+                                    <option value="A 組">A 組</option>
+                                    <option value="B 組">B 組</option>
+                                    <option value="C 組">C 組</option>
+                                    <option value="D 組">D 組</option>
+                                    <option value="E 組">E 組</option>
+                                    <option value="F 組">F 組</option>
+                                    <option value="16 強">16 強</option>
+                                    <option value="8 強">8 強</option>
+                                    <option value="4 強">4 強</option>
+                                    <option value="決賽">決賽</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>比賽時間 (UTC)</label>
+                                <input type="datetime-local" id="matchTime">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-admin-primary" id="saveMatchBtn">儲存</button>
+                            <button class="btn-admin-secondary" id="cancelMatchBtn">取消</button>
+                        </div>
+                    </div>
+
+                    <!-- Match Table -->
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:40px">🔥</th>
+                                    <th>比賽</th>
+                                    <th>小組</th>
+                                    <th>時間</th>
+                                    <th>彩池</th>
+                                    <th>狀態</th>
+                                    <th>勝隊</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matchesTableBody">
+                                <tr><td colspan="7" style="text-align:center; color:#999">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Match Detail View -->
+                <div id="matchesDetailView" class="hidden">
+                    <div class="detail-breadcrumb">
+                        <button class="btn-back" id="matchesBackBtn">
+                            <i class="fas fa-arrow-left"></i> 返回賽程列表
+                        </button>
+                        <h3 id="matchesDetailTitle">賽程詳情</h3>
+                        <button class="btn-admin-secondary" id="exportMatchBetsBtn">
+                            <i class="fas fa-file-excel"></i> 匯出此賽程
+                        </button>
+                    </div>
+
+                    <!-- Actions (top) -->
+                    <div class="admin-form" style="margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 16px;">⚙️ 賽程操作</h4>
+                        <div class="controls-row">
+                            <div class="control-item">
+                                <label>開獎結算</label>
+                                <button class="btn-admin-primary" id="matchSettleBtn">
+                                    <i class="fas fa-trophy"></i> 設定勝隊並結算
+                                </button>
+                            </div>
+                            <div class="control-item">
+                                <label>隱藏賽程（前台不顯示）</label>
+                                <button class="btn-admin-secondary" id="matchHideBtn">
+                                    <i class="fas fa-eye-slash"></i> 隱藏此賽程
+                                </button>
+                            </div>
+                            <div class="control-item">
+                                <label style="color:#e74c3c;">⚠️ 永久刪除</label>
+                                <button class="btn-danger" id="matchDeleteBtn">
+                                    <i class="fas fa-trash"></i> 永久刪除此賽程
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Match Info Summary -->
+                    <div class="detail-summary" id="matchDetailSummary"></div>
+
+                    <!-- Bets on this match -->
+                    <h4 style="margin: 20px 0 12px;">📋 下注玩家明細</h4>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>玩家</th>
+                                    <th>押注隊伍</th>
+                                    <th>押注金額</th>
+                                    <th>預期獲得</th>
+                                    <th>結果</th>
+                                    <th>時間</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matchDetailBetsBody"></tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination -->
+                    <div class="pagination" id="matchDetailPagination"></div>
+                </div>
+            </section>
+
+            <!-- Players Section -->
+            <section id="playersSection" class="admin-section">
+                <!-- Player List View -->
+                <div id="playersListView">
+                    <div class="section-header">
+                        <h3>玩家管理</h3>
+                        <div class="section-header-actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="playerSearch" placeholder="搜尋玩家 ID...">
+                            </div>
+                            <button class="btn-admin-secondary" id="exportAllPlayersBtn">
+                                <i class="fas fa-file-excel"></i> 匯出全部玩家
+                            </button>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-sort="player_id">玩家 ID <i class="fas fa-sort"></i></th>
+                                    <th class="sortable" data-sort="total_bets">總預測數 <i class="fas fa-sort"></i></th>
+                                    <th class="sortable" data-sort="wins">正確數 <i class="fas fa-sort"></i></th>
+                                    <th class="sortable" data-sort="win_rate">勝率 <i class="fas fa-sort"></i></th>
+                                    <th class="sortable" data-sort="coins">金幣 <i class="fas fa-sort"></i></th>
+                                    <th class="sortable" data-sort="country">國家/IP <i class="fas fa-sort"></i></th>
+                                    <th class="sortable" data-sort="is_active">狀態 <i class="fas fa-sort"></i></th>
+                                    <th class="sortable" data-sort="created_at">註冊時間 <i class="fas fa-sort"></i></th>
+                                </tr>
+                            </thead>
+                            <tbody id="playersTableBody">
+                                <tr><td colspan="8" style="text-align:center; color:#999">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Player Detail View -->
+                <div id="playersDetailView" class="hidden">
+                    <div class="detail-breadcrumb">
+                        <button class="btn-back" id="playersBackBtn">
+                            <i class="fas fa-arrow-left"></i> 返回玩家列表
+                        </button>
+                        <h3 id="playersDetailTitle">玩家詳情</h3>
+                        <button class="btn-admin-secondary" id="exportPlayerDataBtn">
+                            <i class="fas fa-file-excel"></i> 匯出此玩家
+                        </button>
+                    </div>
+
+                    <!-- Detail Tabs -->
+                    <div class="detail-tabs">
+                        <button class="detail-tab active" data-ptab="bets">📋 預測紀錄</button>
+                        <button class="detail-tab" data-ptab="coins">🪙 金幣紀錄</button>
+                        <button class="detail-tab" data-ptab="account">⚙️ 帳號管理</button>
+                    </div>
+
+                    <!-- Tab: Bets -->
+                    <div class="detail-tab-content active" id="pDetailBetsTab">
+                        <div class="admin-table-wrapper">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr><th>#</th><th>比賽</th><th>預測</th><th>結果</th><th>時間</th></tr>
+                                </thead>
+                                <tbody id="pDetailBetsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Coins -->
+                    <div class="detail-tab-content" id="pDetailCoinsTab">
+                        <div class="detail-summary" id="pDetailCoinsSummary"></div>
+                        <div class="admin-table-wrapper">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr><th>#</th><th>金幣</th><th>原因</th><th>時間</th></tr>
+                                </thead>
+                                <tbody id="pDetailCoinsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Account -->
+                    <div class="detail-tab-content" id="pDetailAccountTab">
+                        <div class="admin-form">
+                            <div class="controls-row">
+                                <div class="control-item">
+                                    <label>帳號狀態</label>
+                                    <button class="btn-admin-primary" id="pDetailToggleBtn">載入中...</button>
+                                </div>
+                                <div class="control-item">
+                                    <label>重置今日射門次數</label>
+                                    <button class="btn-admin-secondary" id="pDetailResetKickBtn">
+                                        <i class="fas fa-redo"></i> 重置
+                                    </button>
+                                </div>
+                                <div class="control-item">
+                                    <label>自訂今日額外次數</label>
+                                    <div class="control-inline">
+                                        <input type="number" id="pDetailExtraKicks" min="1" max="99" value="3" style="width:70px">
+                                        <button class="btn-admin-primary" id="pDetailGrantBtn">
+                                            <i class="fas fa-plus"></i> 給予
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="controls-row" style="margin-top:20px; padding-top:20px; border-top:1px solid #e9ecef;">
+                                <div class="control-item">
+                                    <label>密碼狀態</label>
+                                    <span id="pDetailPwStatus" style="font-size:14px; font-weight:700;">--</span>
+                                </div>
+                                <div class="control-item">
+                                    <label>重設密碼</label>
+                                    <div class="control-inline">
+                                        <input type="text" id="pDetailNewPw" placeholder="新密碼（留空則清除）" style="width:180px">
+                                        <button class="btn-admin-secondary" id="pDetailResetPwBtn">
+                                            <i class="fas fa-key"></i> 重設
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bets Section -->
+            <section id="betsSection" class="admin-section">
+                <div class="section-header">
+                    <h3>預測紀錄</h3>
+                </div>
+                <!-- Filters -->
+                <div class="filter-row">
+                    <div class="form-group-inline">
+                        <label>開始日期</label>
+                        <input type="date" id="betsDateFrom">
+                    </div>
+                    <div class="form-group-inline">
+                        <label>結束日期</label>
+                        <input type="date" id="betsDateTo">
+                    </div>
+                    <div class="form-group-inline">
+                        <label>玩家 ID</label>
+                        <input type="text" id="betsPlayerFilter" placeholder="搜尋玩家...">
+                    </div>
+                    <div class="form-group-inline">
+                        <label>比賽</label>
+                        <select id="betsMatchFilter">
+                            <option value="">全部比賽</option>
+                        </select>
+                    </div>
+                    <div class="form-group-inline">
+                        <label>預測</label>
+                        <select id="betsPickFilter">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                    <div class="form-group-inline">
+                        <label>結果</label>
+                        <select id="betsResultFilter">
+                            <option value="">全部</option>
+                            <option value="win">正確</option>
+                            <option value="lose">錯誤</option>
+                            <option value="pending">等待中</option>
+                        </select>
+                    </div>
+                    <button class="btn-admin-primary" id="betsFilterBtn">
+                        <i class="fas fa-search"></i> 查詢
+                    </button>
+                    <button class="btn-admin-secondary" id="betsResetBtn">
+                        <i class="fas fa-undo"></i> 重置
+                    </button>
+                    <button class="btn-admin-secondary" id="exportBetsBtn">
+                        <i class="fas fa-file-excel"></i> 匯出結果
+                    </button>
+                </div>
+
+                <!-- Summary Bar (shows after filter) -->
+                <div id="betsSummaryBar" class="bets-summary-bar hidden">
+                    <div class="bets-summary-stats">
+                        <span><strong id="betsSummaryCount">0</strong> 筆預測</span>
+                        <span>彩池：<strong id="betsSummaryPool">0</strong> 金幣</span>
+                    </div>
+                    <div class="bets-summary-pool-bar">
+                        <div class="bets-pool-bar-a" id="betsSummaryBarA" style="width:50%"><span>-- 50%</span></div>
+                        <div class="bets-pool-bar-b" id="betsSummaryBarB" style="width:50%"><span>-- 50%</span></div>
+                    </div>
+                </div>
+
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>玩家</th>
+                                <th>比賽</th>
+                                <th>預測</th>
+                                <th>金額</th>
+                                <th>結果</th>
+                                <th>時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="betsTableBody">
+                            <tr><td colspan="6" style="text-align:center; color:#999">載入中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer" id="betsCount"></div>
+            </section>
+
+            <!-- Coins Section -->
+            <section id="coinsSection" class="admin-section">
+                <!-- Player List View -->
+                <div id="coinsListView">
+                    <div class="section-header">
+                        <h3>金幣紀錄</h3>
+                        <div class="section-header-actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="coinsPlayerFilter" placeholder="搜尋玩家 ID...">
+                            </div>
+                            <button class="btn-admin-secondary" id="exportCoinsBtn">
+                                <i class="fas fa-file-excel"></i> 匯出全部
+                            </button>
+                        </div>
+                    </div>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>玩家</th>
+                                    <th>累計獲得</th>
+                                    <th>射門次數</th>
+                                    <th>今日剩餘</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coinsTableBody">
+                                <tr><td colspan="5" style="text-align:center; color:#999">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer" id="coinsCount"></div>
+
+                    <!-- Reset Panel -->
+                    <div class="admin-form" style="margin-top: 24px;">
+                        <h4 style="margin-bottom: 16px;">🔄 重置玩家每日射門次數</h4>
+                        <div class="form-grid" style="grid-template-columns: 1fr auto auto;">
+                            <div class="form-group">
+                                <label>玩家 ID</label>
+                                <input type="text" id="resetKickPlayerId" placeholder="輸入玩家 ID">
+                            </div>
+                            <div class="form-group" style="align-self: end;">
+                                <button class="btn-admin-primary" id="resetKickBtn">
+                                    <i class="fas fa-redo"></i> 重置該玩家
+                                </button>
+                            </div>
+                            <div class="form-group" style="align-self: end;">
+                                <button class="btn-admin-secondary" id="resetAllKicksBtn">
+                                    <i class="fas fa-sync"></i> 重置全部玩家
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player Detail View (hidden by default) -->
+                <div id="coinsDetailView" class="hidden">
+                    <div class="detail-breadcrumb">
+                        <button class="btn-back" id="coinsBackBtn">
+                            <i class="fas fa-arrow-left"></i> 返回玩家列表
+                        </button>
+                        <h3 id="coinsDetailTitle">玩家金幣紀錄</h3>
+                        <button class="btn-admin-secondary" id="exportPlayerCoinsBtn">
+                            <i class="fas fa-file-excel"></i> 匯出此玩家
+                        </button>
+                    </div>
+                    <!-- Summary -->
+                    <div class="detail-summary" id="coinsDetailSummary"></div>
+                    <!-- Player Controls -->
+                    <div class="admin-form player-controls-panel">
+                        <div class="controls-row">
+                            <div class="control-item">
+                                <label>帳號狀態</label>
+                                <button class="btn-admin-primary" id="coinDetailToggleBtn">載入中...</button>
+                            </div>
+                            <div class="control-item">
+                                <label>重置今日次數</label>
+                                <button class="btn-admin-secondary" id="coinDetailResetBtn">
+                                    <i class="fas fa-redo"></i> 重置
+                                </button>
+                            </div>
+                            <div class="control-item">
+                                <label>自訂今日額外次數</label>
+                                <div class="control-inline">
+                                    <input type="number" id="coinDetailExtraKicks" min="1" max="99" value="3" style="width:70px">
+                                    <button class="btn-admin-primary" id="coinDetailGrantBtn">
+                                        <i class="fas fa-plus"></i> 給予
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="controls-row" style="margin-top:16px; padding-top:16px; border-top:1px solid #e9ecef;">
+                            <div class="control-item">
+                                <label>密碼狀態</label>
+                                <span id="coinDetailPasswordStatus" style="font-size:13px; font-weight:600;">--</span>
+                            </div>
+                            <div class="control-item">
+                                <label>重設密碼</label>
+                                <div class="control-inline">
+                                    <input type="text" id="coinDetailNewPassword" placeholder="新密碼（留空則清除）" style="width:160px">
+                                    <button class="btn-admin-secondary" id="coinDetailResetPwBtn">
+                                        <i class="fas fa-key"></i> 重設
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Detail Table -->
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>金幣</th>
+                                    <th>原因</th>
+                                    <th>時間</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coinsDetailBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rewards Management Section (金幣商城管理) -->
+            <section id="rewardsSection" class="admin-section">
+                <div class="section-header">
+                    <h3>🎁 金幣商城管理</h3>
+                    <button class="btn-admin-primary" id="addRewardBtn">
+                        <i class="fas fa-plus"></i> 新增獎品
+                    </button>
+                </div>
+
+                <!-- Add/Edit Reward Form -->
+                <div id="rewardForm" class="admin-form hidden">
+                    <h4 id="rewardFormTitle">新增獎品</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>獎品名稱 *</label>
+                            <input type="text" id="rewardName" placeholder="例：神秘禮物 A">
+                        </div>
+                        <div class="form-group">
+                            <label>所需金幣 *</label>
+                            <input type="number" id="rewardCost" min="1" placeholder="例：100">
+                        </div>
+                        <div class="form-group">
+                            <label>圖示 Emoji</label>
+                            <input type="text" id="rewardImage" placeholder="例：🎁" maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label>庫存數量（-1 = 無限）</label>
+                            <input type="number" id="rewardStock" value="-1">
+                        </div>
+                        <div class="form-group">
+                            <label>狀態</label>
+                            <select id="rewardActive">
+                                <option value="1">啟用</option>
+                                <option value="0">停用</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-admin-primary" id="saveRewardBtn">儲存</button>
+                        <button class="btn-admin-secondary" id="cancelRewardBtn">取消</button>
+                    </div>
+                </div>
+
+                <!-- Rewards Table -->
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width:60px">圖示</th>
+                                <th>獎品名稱</th>
+                                <th>所需金幣</th>
+                                <th>庫存</th>
+                                <th>已兌換</th>
+                                <th>狀態</th>
+                                <th style="width:200px">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rewardsTableBody">
+                            <tr><td colspan="7" style="text-align:center; color:#999">載入中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Reward Claims History -->
+                <div style="margin-top: 32px;">
+                    <h4>📋 兌換紀錄</h4>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>玩家 ID</th>
+                                    <th>獎品名稱</th>
+                                    <th>花費金幣</th>
+                                    <th>兌換時間</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rewardClaimsTableBody">
+                                <tr><td colspan="4" style="text-align:center; color:#999">載入中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Leaderboard Rewards Section (排行榜獎勵設定) -->
+            <section id="leaderboard-rewardsSection" class="admin-section">
+                <div class="section-header">
+                    <h3>🏆 排行榜獎勵設定</h3>
+                    <button class="btn-admin-primary" id="addLbRewardBtn">
+                        <i class="fas fa-plus"></i> 新增獎勵等級
+                    </button>
+                </div>
+
+                <div class="info-banner">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>排行榜獎勵說明：</strong>
+                        <p>設定活動結束後，根據排行榜名次自動發放的獎勵。可設定多個等級，例如：第1名、第2-5名、第6-10名等。</p>
+                    </div>
+                </div>
+
+                <!-- Add/Edit Leaderboard Reward Form -->
+                <div id="lbRewardForm" class="admin-form hidden">
+                    <h4 id="lbRewardFormTitle">新增獎勵等級</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>排名範圍起始 *</label>
+                            <input type="number" id="lbRewardRankStart" min="1" placeholder="例：1">
+                        </div>
+                        <div class="form-group">
+                            <label>排名範圍結束 *</label>
+                            <input type="number" id="lbRewardRankEnd" min="1" placeholder="例：1（單一名次則相同）">
+                        </div>
+                        <div class="form-group">
+                            <label>獎勵名稱 *</label>
+                            <input type="text" id="lbRewardName" placeholder="例：冠軍大獎">
+                        </div>
+                        <div class="form-group">
+                            <label>獎勵金幣 *</label>
+                            <input type="number" id="lbRewardCoins" min="0" placeholder="例：10000">
+                        </div>
+                        <div class="form-group">
+                            <label>圖示 Emoji</label>
+                            <input type="text" id="lbRewardIcon" placeholder="例：🏆" maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label>狀態</label>
+                            <select id="lbRewardActive">
+                                <option value="1">啟用</option>
+                                <option value="0">停用</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-admin-primary" id="saveLbRewardBtn">儲存</button>
+                        <button class="btn-admin-secondary" id="cancelLbRewardBtn">取消</button>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Rewards Table -->
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width:60px">圖示</th>
+                                <th>排名範圍</th>
+                                <th>獎勵名稱</th>
+                                <th>獎勵金幣</th>
+                                <th>狀態</th>
+                                <th style="width:200px">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lbRewardsTableBody">
+                            <tr><td colspan="6" style="text-align:center; color:#999">載入中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Distribution Panel -->
+                <div class="admin-form" style="margin-top: 32px; background: #fff3cd; border: 2px solid #ffc107;">
+                    <h4 style="color: #856404;">⚠️ 發放排行榜獎勵</h4>
+                    <p style="color: #856404; margin-bottom: 16px;">
+                        <strong>注意：</strong>此操作將根據當前排行榜名次，自動發放金幣獎勵給符合條件的玩家。此操作無法撤銷！
+                    </p>
+                    <div class="controls-row">
+                        <div class="control-item">
+                            <label>確認發放日期</label>
+                            <input type="date" id="lbDistributeDate" style="width: 200px;">
+                        </div>
+                        <div class="control-item">
+                            <button class="btn-danger" id="distributeLbRewardsBtn">
+                                <i class="fas fa-gift"></i> 確認發放獎勵
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Distribution History -->
+                <div style="margin-top: 32px;">
+                    <h4>📋 發放紀錄</h4>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>玩家 ID</th>
+                                    <th>排名</th>
+                                    <th>獎勵名稱</th>
+                                    <th>獲得金幣</th>
+                                    <th>發放時間</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lbDistributionTableBody">
+                                <tr><td colspan="5" style="text-align:center; color:#999">尚未發放</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settingsSection" class="admin-section">
+                <div class="section-header">
+                    <h3>系統設定</h3>
+                </div>
+
+                <!-- Pool Rules Card -->
+                <div class="settings-card rules-card" style="margin-bottom: 24px;">
+                    <h4>📐 彩池對賭公式與結算規則</h4>
+                    <div class="rules-content">
+                        <div class="rule-section">
+                            <h5>🏦 彩池制度（Parimutuel）</h5>
+                            <ul>
+                                <li>每場比賽的所有押注金幣匯入同一個彩池</li>
+                                <li>玩家押注後金幣立即從帳戶扣除</li>
+                                <li>比賽結束後，由管理員設定勝隊進行結算</li>
+                            </ul>
+                        </div>
+                        <div class="rule-section">
+                            <h5>💰 獎金分配公式</h5>
+                            <div class="formula-box">
+                                <p><strong>彩池總額</strong> = 所有玩家押注金幣總和</p>
+                                <p><strong>平台抽成</strong> = 彩池 × 5%</p>
+                                <p><strong>可分配獎金</strong> = 彩池 × 95%</p>
+                                <p><strong>個人獎金</strong> = 可分配獎金 × (個人押注 ÷ 贏方總押注)</p>
+                            </div>
+                        </div>
+                        <div class="rule-section">
+                            <h5>📋 結算範例</h5>
+                            <div class="formula-box example">
+                                <p>假設：彩池 1,000 金幣（A 隊 700，B 隊 300）</p>
+                                <p>結果：A 隊獲勝</p>
+                                <p>可分配：1,000 × 95% = <strong>950 金幣</strong></p>
+                                <p>玩家甲押 A 隊 100 → 獲得 950 × (100÷700) = <strong>135 金幣</strong></p>
+                                <p>玩家乙押 A 隊 200 → 獲得 950 × (200÷700) = <strong>271 金幣</strong></p>
+                                <p>玩家丙押 B 隊 300 → 獲得 <strong>0 金幣</strong>（輸掉押注）</p>
+                            </div>
+                        </div>
+                        <div class="rule-section">
+                            <h5>⚠️ 管理員結算注意事項</h5>
+                            <ul>
+                                <li>結算前請確認比賽結果正確，<strong>結算後無法撤銷</strong></li>
+                                <li>結算時系統自動：標記勝/負 → 計算獎金 → 發放到玩家帳戶</li>
+                                <li>如果贏方無人押注（winner_pool = 0），所有押注將退回玩家</li>
+                                <li>最低押注金額：10 金幣</li>
+                                <li>每位玩家每場比賽只能押注一次</li>
+                                <li>比賽狀態設為「已結束」後，玩家無法再押注</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h4>基本設定</h4>
+                        <div class="form-group">
+                            <label>網站名稱</label>
+                            <input type="text" value="GoalBet">
+                        </div>
+                        <div class="form-group">
+                            <label>預測截止（開賽前幾分鐘）</label>
+                            <input type="number" value="30">
+                        </div>
+                        <div class="form-group">
+                            <label>平台抽成比例（%）</label>
+                            <input type="number" value="5" min="0" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label>最低押注金幣</label>
+                            <input type="number" value="10">
+                        </div>
+                        <button class="btn-admin-primary">儲存設定</button>
+                    </div>
+                    <div class="settings-card">
+                        <h4>社群連結</h4>
+                        <div class="form-group">
+                            <label>Facebook 連結</label>
+                            <input type="url" placeholder="https://facebook.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label>Instagram 連結</label>
+                            <input type="url" placeholder="https://instagram.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label>X (Twitter) 連結</label>
+                            <input type="url" placeholder="https://x.com/...">
+                        </div>
+                        <button class="btn-admin-primary">儲存設定</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="admin.js?v=20260514d"></script>
+</body>
+</html>

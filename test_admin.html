@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Test</title>
+</head>
+<body>
+    <h1>Admin API Test</h1>
+    <div id="result"></div>
+    <div id="console"></div>
+
+    <script>
+        const resultDiv = document.getElementById('result');
+        const consoleDiv = document.getElementById('console');
+        
+        function log(msg) {
+            console.log(msg);
+            consoleDiv.innerHTML += '<p>' + msg + '</p>';
+        }
+
+        log('Starting test...');
+        
+        // Test 1: Check if DOMContentLoaded fires
+        document.addEventListener('DOMContentLoaded', () => {
+            log('✅ DOMContentLoaded fired');
+            
+            // Test 2: Fetch API stats
+            log('Fetching /api/stats...');
+            fetch('/api/stats')
+                .then(res => {
+                    log('✅ Response received: ' + res.status);
+                    return res.json();
+                })
+                .then(data => {
+                    log('✅ Data parsed successfully');
+                    log('Total players: ' + data.total_players);
+                    log('Active matches: ' + data.active_matches);
+                    resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(err => {
+                    log('❌ Error: ' + err.message);
+                    resultDiv.innerHTML = '<p style="color:red">Error: ' + err.message + '</p>';
+                });
+        });
+        
+        log('Script loaded');
+    </script>
+</body>
+</html>
